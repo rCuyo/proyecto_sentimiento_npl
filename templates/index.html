@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Análisis de Sentimiento en Español</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f2f2f2; }
+        textarea { width: 100%; height: 120px; margin-bottom: 15px; }
+        button { padding: 10px 20px; cursor: pointer; }
+        #resultado { margin-top: 20px; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+    <h2>🔍 Análisis de Sentimiento en Español</h2>
+    <textarea id="texto" placeholder="Escribe aquí tu reseña..."></textarea><br>
+    <button onclick="analizarSentimiento()">Analizar</button>
+
+    <div id="resultado"></div>
+
+    <script>
+        async function analizarSentimiento() {
+            const texto = document.getElementById("texto").value;
+            const res = await fetch("/analizar", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ texto })
+            });
+
+            const data = await res.json();
+            document.getElementById("resultado").innerHTML = `
+                <p><strong>Sentimiento:</strong> ${data.sentimiento}</p>
+                <p>Positivo: ${(data.probabilidades.positivo * 100).toFixed(2)}%</p>
+                <p>Neutral: ${(data.probabilidades.neutral * 100).toFixed(2)}%</p>
+                <p>Negativo: ${(data.probabilidades.negativo * 100).toFixed(2)}%</p>
+            `;
+        }
+    </script>
+</body>
+</html>
